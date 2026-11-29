@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
 # Synopsis:
 # Automatically tests exercism's Elixir track solutions against corresponding test files.
@@ -23,12 +23,12 @@
 # (bin/run-with-mix.sh). "Falling back to Mix" in how-this-works.md lists every case.
 
 base_dir=$(pwd)
-solution_dir=$(realpath "$2")
-output_dir=$(realpath "$3")
+solution_dir=$(realpath $2)
+output_dir=$(realpath $3)
 
 # Copy solution to /tmp
 tmp_sol=$(mktemp -d /tmp/solution_XXXXXXXXXX)
-cp -r "${solution_dir}"/* "${tmp_sol}"
+cp -r ${solution_dir}/* ${tmp_sol}
 cd "${tmp_sol}"
 
 # The hexpm Docker images install Elixir here.
