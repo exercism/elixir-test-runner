@@ -256,18 +256,15 @@ defmodule JSONFormatter do
 
   @doc """
   Helper function to get the full path of the generated report file.
-  It can be passed 2 configurations via environment variable
-  - report_dir: full path of a directory (defaults to `Mix.Project.app_path()`)
-  - report_file: name of the generated file (defaults to "results.json")
+  It reads 2 configurations from environment variables
+  - JSON_REPORT_DIR: full path of a directory (required)
+  - JSON_REPORT_FILE: name of the generated file (defaults to "results.json")
   """
   @spec get_report_file_path() :: String.t()
   def get_report_file_path do
-    prepend = System.get_env("JSON_PREPEND_PROJECT_NAME")
-
     report_file = System.get_env("JSON_REPORT_FILE", "results.json")
-    report_dir = System.get_env("JSON_REPORT_DIR", Mix.Project.app_path())
-    prefix = if prepend, do: "#{Mix.Project.config()[:app]}-", else: ""
+    report_dir = System.fetch_env!("JSON_REPORT_DIR")
 
-    Path.join(report_dir, prefix <> report_file)
+    Path.join(report_dir, report_file)
   end
 end
