@@ -15,7 +15,7 @@ defmodule ExercismTestHelper.CLI do
   > exercism_test_helper [--transform <test filename>:<transformed test filename>]
   > exercism_test_helper [--transform-mix <mix filename>:<transformed mix filename>]
   > exercism_test_helper [--log-to-json <output filename>:<output json filename>]
-  > exercism_test_helper [--combine <result json>:<metadata json>:<output json>]
+  > exercism_test_helper [--combine <result json>:<metadata json>:<output json>[:<warnings json>]]
   """
 
   @spec main() :: no_return

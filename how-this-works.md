@@ -94,7 +94,7 @@ Most of a short test run goes on starting BEAMs and loading Elixir. Running the 
 3. It writes the `.app` file and starts the application, as `mix compile` would.
 4. It consolidates only the protocols defined or implemented by the solution. Elixir's own protocols were consolidated when the image was built. Consolidating every protocol, as `mix compile` does, takes a large part of a run.
 5. It runs ExUnit with the options set by `mix test --seed 0 --exclude slow --formatter JSONFormatter`.
-6. It builds `results.json` with the same code as the escript's `--log-to-json` and `--combine` commands. If compiling `lib/` gave any warnings, it adds them to `results.json` under `warnings`. If the tests run with Mix instead (see "Falling back to Mix"), `results.json` has no `warnings`.
+6. It builds `results.json` with the same code as the escript's `--log-to-json` and `--combine` commands. If compiling `lib/` gave any warnings, it adds them to `results.json` under `warnings`. The test file's warnings are left out.
 
 ### Preloading modules
 
@@ -130,6 +130,7 @@ This runs the tests with Mix, in the cases listed in "Falling back to Mix" above
 
 1. Parse metadata from the test suite
 2. Transform a test suite to make suitable for output capture
-3. Compile and run the test suite, capturing stdout and stderr to file
-4. Transform the stdout log into a JSON suitable for combining with the results
-5. Combining the output, metadata, and results JSON files into a final results.json file.
+3. Compile the solution with `mix exercism_test_helper.compile`, which runs `mix compile` and writes the solution's compiler warnings to `warnings.json`
+4. Run the test suite, capturing stdout and stderr to file
+5. Transform the stdout log into a JSON suitable for combining with the results
+6. Combine the output, metadata, warnings and results JSON files into a final results.json file. As in the runner, the test files' warnings are left out.

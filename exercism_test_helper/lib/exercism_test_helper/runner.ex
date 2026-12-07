@@ -303,34 +303,10 @@ defmodule ExercismTestHelper.Runner do
     end
   end
 
-  # Writes the compiler warnings for the solution's code, as the analyzer used
-  # to report them, for `write_results/0` to add to results.json. The test
-  # file's warnings are left out. The file is written even when there are no
-  # warnings, so that it replaces any warnings.json in the submission.
+  # The test file's warnings are left out. The file is written even when there
+  # are no warnings, so that it replaces any warnings.json in the submission.
   defp write_warnings(%{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}) do
-    warnings =
-      (compile_warnings ++ runtime_warnings)
-      |> Enum.map(&format_warning/1)
-      |> Enum.sort_by(&{&1["file"], &1["line"], &1["column"], &1["message"]})
-
-    File.write!("warnings.json", Jason.encode!(warnings))
-  end
-
-  defp format_warning(%{file: file, position: position, message: message}) do
-    {line, column} =
-      case position do
-        {line, column} when is_integer(line) and is_integer(column) -> {line, column}
-        line when is_integer(line) and line > 0 -> {line, nil}
-        _ -> {nil, nil}
-      end
-
-    %{
-      "message" => message,
-      "file" => file && Path.relative_to_cwd(file),
-      "line" => line,
-      "column" => column
-    }
-    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+    ExercismTestHelper.Warnings.write(compile_warnings ++ runtime_warnings)
   end
 
   # Writes the .app file as `mix compile.app` does, and loads it, so that

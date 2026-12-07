@@ -48,8 +48,11 @@ done
 # Change directory to the solution folder
 cd $solution_dir
 
-# Compile solution
-compile_step=$(MIX_ENV=test mix compile 2>&1)
+# Compile solution. This runs `mix compile` and writes the solution's compiler
+# warnings to warnings.json.
+compile_step=$(MIX_ENV=test elixir \
+  -pa ${base_dir}/exercism_test_helper/_build/test/lib/exercism_test_helper/ebin \
+  -S mix exercism_test_helper.compile 2>&1)
 
 # On compilation error, create results.json with compile error, halt script with error
 if [ $? -ne 0 ]; then
@@ -77,8 +80,8 @@ cd $base_dir
 # Convert the output log to json
 ./bin/exercism_test_helper --log-to-json "${solution_dir}/output:${solution_dir}/output.json"
 
-# Combine the results and output log json
-./bin/exercism_test_helper --combine "${solution_dir}/results.json:${solution_dir}/metadata.json:${solution_dir}/output.json"
+# Combine the results, output log json and warnings
+./bin/exercism_test_helper --combine "${solution_dir}/results.json:${solution_dir}/metadata.json:${solution_dir}/output.json:${solution_dir}/warnings.json"
 
 # Copy result to output directory if required
 if [[ $solution_dir != $output_dir ]]; then
