@@ -309,7 +309,9 @@ defmodule ExercismTestHelper.Runner do
   # warnings, so that it replaces any warnings.json in the submission.
   defp write_warnings(%{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}) do
     warnings =
-      (compile_warnings ++ runtime_warnings) |> Enum.sort() |> Enum.map(&format_warning/1)
+      (compile_warnings ++ runtime_warnings)
+      |> Enum.map(&format_warning/1)
+      |> Enum.sort_by(&{&1["file"], &1["line"], &1["column"], &1["message"]})
 
     File.write!("warnings.json", Jason.encode!(warnings))
   end
