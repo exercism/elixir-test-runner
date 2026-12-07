@@ -305,14 +305,13 @@ defmodule ExercismTestHelper.Runner do
 
   # Writes the compiler warnings for the solution's code, as the analyzer used
   # to report them, for `write_results/0` to add to results.json. The test
-  # file's warnings are left out.
+  # file's warnings are left out. The file is written even when there are no
+  # warnings, so that it replaces any warnings.json in the submission.
   defp write_warnings(%{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}) do
-    warnings = compile_warnings ++ runtime_warnings
+    warnings =
+      (compile_warnings ++ runtime_warnings) |> Enum.sort() |> Enum.map(&format_warning/1)
 
-    if warnings != [] do
-      warnings = warnings |> Enum.sort() |> Enum.map(&format_warning/1)
-      File.write!("warnings.json", Jason.encode!(warnings))
-    end
+    File.write!("warnings.json", Jason.encode!(warnings))
   end
 
   defp format_warning(%{file: file, position: position, message: message}) do

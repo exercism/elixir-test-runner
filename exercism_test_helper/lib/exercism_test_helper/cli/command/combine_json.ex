@@ -6,7 +6,7 @@ defmodule ExercismTestHelper.CLI.Command.CombineJSON do
   end
 
   # The runner passes a fourth file with the solution's compiler warnings.
-  # It only writes that file if there are warnings.
+  # If the list is empty, results.json has no "warnings" key.
   def run([result_json_file, metadata_json_file, log_json_file, warnings_json_file]) do
     read_decode = fn filename ->
       filename
@@ -33,10 +33,9 @@ defmodule ExercismTestHelper.CLI.Command.CombineJSON do
   end
 
   defp add_warnings(results, warnings_json_file, read_decode) do
-    if warnings_json_file && File.exists?(warnings_json_file) do
-      Map.put(results, "warnings", read_decode.(warnings_json_file))
-    else
-      results
+    case warnings_json_file && read_decode.(warnings_json_file) do
+      warnings when is_list(warnings) and warnings != [] -> Map.put(results, "warnings", warnings)
+      _ -> results
     end
   end
 
