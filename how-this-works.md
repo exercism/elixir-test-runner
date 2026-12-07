@@ -94,7 +94,7 @@ Most of a short test run goes on starting BEAMs and loading Elixir. Running the 
 3. It writes the `.app` file and starts the application, as `mix compile` would.
 4. It consolidates only the protocols defined or implemented by the solution. Elixir's own protocols were consolidated when the image was built. Consolidating every protocol, as `mix compile` does, takes a large part of a run.
 5. It runs ExUnit with the options set by `mix test --seed 0 --exclude slow --formatter JSONFormatter`.
-6. It builds `results.json` with the same code as the escript's `--log-to-json` and `--combine` commands.
+6. It builds `results.json` with the same code as the escript's `--log-to-json` and `--combine` commands. If compiling `lib/` gave any warnings, it adds them to `results.json` under `warnings`. If the tests run with Mix instead (see "Falling back to Mix"), `results.json` has no `warnings`.
 
 ### Preloading modules
 
