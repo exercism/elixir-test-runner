@@ -91,7 +91,7 @@ defmodule ExercismTestHelper.Runner do
     Preload.record("checks")
 
     case compile_solution(project, lib_files) do
-      {:ok, modules, warnings} ->
+      {:ok, modules} ->
         Preload.record("compiled")
         :ok = Task.await(prepare, :infinity)
         Preload.record("prepared")
@@ -103,7 +103,7 @@ defmodule ExercismTestHelper.Runner do
           Preload.record("app started")
           run_tests(project, test_file)
           Preload.record("tests run")
-          write_results(warnings)
+          write_results()
           Preload.record("results written")
           0
         end
@@ -294,12 +294,42 @@ defmodule ExercismTestHelper.Runner do
       end
 
     case result do
-      {:ok, modules, %{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}} ->
-        {:ok, modules, compile_warnings ++ runtime_warnings}
+      {:ok, modules, diagnostics} ->
+        write_warnings(diagnostics)
+        {:ok, modules}
 
       {:error, _errors, _diagnostics} ->
         :error
     end
+  end
+
+  # Writes the compiler warnings for the solution's code, as the analyzer used
+  # to report them, for `write_results/0` to add to results.json. The test
+  # file's warnings are left out.
+  defp write_warnings(%{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}) do
+    warnings = compile_warnings ++ runtime_warnings
+
+    if warnings != [] do
+      warnings = warnings |> Enum.sort() |> Enum.map(&format_warning/1)
+      File.write!("warnings.json", Jason.encode!(warnings))
+    end
+  end
+
+  defp format_warning(%{file: file, position: position, message: message}) do
+    {line, column} =
+      case position do
+        {line, column} when is_integer(line) and is_integer(column) -> {line, column}
+        line when is_integer(line) and line > 0 -> {line, nil}
+        _ -> {nil, nil}
+      end
+
+    %{
+      "message" => message,
+      "file" => file && Path.relative_to_cwd(file),
+      "line" => line,
+      "column" => column
+    }
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
   end
 
   # Writes the .app file as `mix compile.app` does, and loads it, so that
@@ -438,36 +468,11 @@ defmodule ExercismTestHelper.Runner do
   ## Building results.json
 
   # Does what `exercism_test_helper --log-to-json` and `--combine` do.
-  defp write_results(warnings) do
+  defp write_results do
     flush_stdout()
 
     OutputLogToJSON.run(["output", "output.json"])
-    CombineJSON.run(["results.json", "metadata.json", "output.json"])
-
-    if warnings != [] do
-      results = "results.json" |> File.read!() |> Jason.decode!()
-      warnings = warnings |> Enum.sort() |> Enum.map(&format_warning/1)
-      File.write!("results.json", Jason.encode!(Map.put(results, "warnings", warnings)))
-    end
-  end
-
-  # The compiler warnings for the solution's code (the test file's warnings are
-  # left out), as the analyzer used to report them.
-  defp format_warning(%{file: file, position: position, message: message}) do
-    {line, column} =
-      case position do
-        {line, column} when is_integer(line) and is_integer(column) -> {line, column}
-        line when is_integer(line) and line > 0 -> {line, nil}
-        _ -> {nil, nil}
-      end
-
-    %{
-      "message" => message,
-      "file" => file && Path.relative_to_cwd(file),
-      "line" => line,
-      "column" => column
-    }
-    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+    CombineJSON.run(["results.json", "metadata.json", "output.json", "warnings.json"])
   end
 
   # The VM's stdout goes to the `output` file. Make sure everything written so
