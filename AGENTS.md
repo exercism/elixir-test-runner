@@ -25,4 +25,4 @@ Any change to behaviour or output must be made in both paths. This covers the fi
 
 Tests must cover both paths. Add or update a fixture in `test/` and its `expected_results.json` so that it runs on the fast path, and check that the slow path gives the same result for it (for example by calling `bin/run-with-mix.sh` directly). Add a fixture that falls back to Mix if the change needs one.
 
-If a change is only possible on one path, say so in the PR and explain why.
+If a change is only possible on one path, find a way to make it possible in both paths. If you still can't find a way, say so in the PR and explain why.
