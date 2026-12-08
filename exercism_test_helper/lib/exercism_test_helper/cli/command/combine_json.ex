@@ -2,6 +2,12 @@ defmodule ExercismTestHelper.CLI.Command.CombineJSON do
   @version 3
 
   def run([result_json_file, metadata_json_file, log_json_file]) do
+    run([result_json_file, metadata_json_file, log_json_file, nil])
+  end
+
+  # The runner passes a fourth file with the solution's compiler warnings.
+  # If the list is empty, results.json has no "warnings" key.
+  def run([result_json_file, metadata_json_file, log_json_file, warnings_json_file]) do
     read_decode = fn filename ->
       filename
       |> File.read!()
@@ -20,9 +26,17 @@ defmodule ExercismTestHelper.CLI.Command.CombineJSON do
     updated_results =
       results
       |> Map.merge(%{"version" => @version, "tests" => updated})
+      |> add_warnings(warnings_json_file, read_decode)
       |> Jason.encode!()
 
     File.write!(result_json_file, updated_results)
+  end
+
+  defp add_warnings(results, warnings_json_file, read_decode) do
+    case warnings_json_file && read_decode.(warnings_json_file) do
+      warnings when is_list(warnings) and warnings != [] -> Map.put(results, "warnings", warnings)
+      _ -> results
+    end
   end
 
   defp add_metadata(%{"name" => name} = test, metadata) do

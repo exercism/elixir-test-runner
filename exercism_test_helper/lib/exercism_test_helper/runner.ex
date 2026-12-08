@@ -294,9 +294,19 @@ defmodule ExercismTestHelper.Runner do
       end
 
     case result do
-      {:ok, modules, _diagnostics} -> {:ok, modules}
-      {:error, _errors, _diagnostics} -> :error
+      {:ok, modules, diagnostics} ->
+        write_warnings(diagnostics)
+        {:ok, modules}
+
+      {:error, _errors, _diagnostics} ->
+        :error
     end
+  end
+
+  # The test file's warnings are left out. The file is written even when there
+  # are no warnings, so that it replaces any warnings.json in the submission.
+  defp write_warnings(%{compile_warnings: compile_warnings, runtime_warnings: runtime_warnings}) do
+    ExercismTestHelper.Warnings.write(compile_warnings ++ runtime_warnings)
   end
 
   # Writes the .app file as `mix compile.app` does, and loads it, so that
@@ -439,7 +449,7 @@ defmodule ExercismTestHelper.Runner do
     flush_stdout()
 
     OutputLogToJSON.run(["output", "output.json"])
-    CombineJSON.run(["results.json", "metadata.json", "output.json"])
+    CombineJSON.run(["results.json", "metadata.json", "output.json", "warnings.json"])
   end
 
   # The VM's stdout goes to the `output` file. Make sure everything written so
